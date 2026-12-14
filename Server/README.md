@@ -9,30 +9,33 @@
 This small Python server lets the game's NPCs talk: the lantern maker, the witness, Zain's family, the SUTech professors and so on.
 
 ```
-Unity (NpcDialogueClient.cs) --POST /npc/reply--> this server --> Claude API
+Unity (NpcDialogueClient.cs) --POST /npc/reply--> this server --> local model (default) | Claude API | mock
 ```
 
-The Claude API key lives **only on this server**, in the `ANTHROPIC_API_KEY` environment variable. Never put it in Unity: anyone can pull text out of a game build. If the server is down, slow, or declines a request, Unity shows the NPC's offline `fallbackLines`, so the game always keeps working.
+> Note: most of this file was written for the Claude backend and describes `run_server.ps1` as the Claude launcher. In the current code `run_server.ps1` starts the **local** backend (Ollama, default `qwen2.5:3b`) and `run_claude.ps1` starts the Claude backend. The Claude-specific sections below (key, effort, caching, costs) apply only to `run_claude.ps1` / `--backend claude`. The Claude pricing and token figures are the author's estimates, not measurements from this repo.
+
+When the Claude backend is used, the API key lives **only on this server**, in the `ANTHROPIC_API_KEY` environment variable. Never put it in Unity: anyone can pull text out of a game build. If the server is down, slow, or declines a request, Unity shows the NPC's offline `fallbackLines`, so the game always keeps working.
 
 ## Files
 
 | File | What it does |
 |---|---|
 | `server.py` | HTTP server (Python standard library): routing, size limits, per-client rate limiting, logging |
-| `backends.py` | The Claude backend (streaming, deadline, refusal and error handling) and the `--mock` backend |
+| `backends.py` | The local (Ollama / OpenAI-style local server), Claude (streaming, deadline, refusal and error handling) and mock backends |
 | `prompts.py` | The fixed world prompt (lore and rules) plus the persona, mission and history assembly |
 | `test_client.py` | Sends sample requests the way Unity does, and checks the JSON contract |
-| `run_server.ps1` | Starts real mode (calls Claude) |
+| `run_server.ps1` | Starts the local-model backend (default) |
+| `run_claude.ps1` | Starts the optional Claude backend (needs `ANTHROPIC_API_KEY`) |
 | `run_mock.ps1` | Starts mock mode (no Claude call, no key needed) |
 | `requirements.txt` | `anthropic==2.14.0` (the official SDK) |
-| `.venv\` | Python virtual environment with the SDK installed. The run scripts recreate it if it is missing. |
+| `.venv\` | Created by the run scripts (not in git). |
 
 ## Setup (once)
 
-You need Python 3.10 or later (this PC has 3.13). The `.venv` folder already exists. To rebuild it by hand:
+You need Python 3.10 or later . The `.venv` folder is created by the run scripts; to build it by hand:
 
 ```powershell
-cd "G:\GTA Egypt\Server"
+cd Server
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
@@ -50,8 +53,9 @@ This sets the key for this window only and saves nothing to disk. Don't put the 
 ## Run
 
 ```powershell
-cd "G:\GTA Egypt\Server"
-.\run_server.ps1          # real mode: http://localhost:8787 (refuses to start without the key)
+cd Server
+.\run_claude.ps1          # Claude mode: http://localhost:8787 (refuses to start without the key)
+.\run_server.ps1          # local-model mode (Ollama)
 .\run_mock.ps1            # mock mode: no key, no cost, instant in-character replies
 ```
 
@@ -80,7 +84,7 @@ Any extra option is passed through to `server.py`, for example `.\run_mock.ps1 -
 With the server running (mock or real), open a second PowerShell window:
 
 ```powershell
-cd "G:\GTA Egypt\Server"
+cd Server
 .venv\Scripts\python.exe test_client.py                    # lantern maker
 .venv\Scripts\python.exe test_client.py --npc all          # lantern maker, witness, professor
 .venv\Scripts\python.exe test_client.py --message "Where did the thief go?" --language English
