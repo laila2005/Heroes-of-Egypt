@@ -2,7 +2,7 @@
 
 **One-line pitch:** a kind-hearted open-world game set in Cairo during Ramadan, where you can type anything to story characters and an AI language model answers in character.
 
-**Status: hackathon prototype.** This public repo contains the game's code, the dialogue server and tooling, but **not** the Unity scenes, art or builds, so the game cannot be opened or played from this repository alone (see "What's in this repository").
+**Status: hackathon prototype.** This public repo contains the game's code, the dialogue server and tooling, but **not** the Unity scenes, art or builds, so the game cannot be opened or played from this repository alone (see "What's in this repository"). This repository is the hackathon submission; the full project source is kept in a separate private repository.
 
 AI Summit 2026 AI Hackathon (Arab Open University, Egypt), **Track 1: AI-Driven Game Development & Immersive Interactive Experiences**.
 Team **wanted فالخير**, El Sewedy University of Technology (SUTech).
